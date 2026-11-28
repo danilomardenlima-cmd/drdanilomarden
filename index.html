@@ -81,6 +81,8 @@ nav a:hover{color:var(--ink);background:var(--nude2)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:36px}
 .head p{color:var(--soft);margin:0;max-width:52ch}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card.wide{grid-column:span 2}
+@media(max-width:600px){.card.wide{grid-column:auto}}
 .card{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:26px;display:flex;flex-direction:column}
 .card .ic{width:64px;height:64px;margin-bottom:14px;color:#d6d6d6}
 .card p{color:var(--soft);font-size:15.5px;flex:1}
@@ -326,15 +328,14 @@ const ic={
  pele:'<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".45" d="M6 46c5-5 9-5 13 0s8 5 13 0 8-5 13 0 8 5 13 0"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 34c8-2 16-3 26-3s18 1 26 3"/><path fill="none" stroke="var(--vio)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.2 3" d="M18 26v-9M32 24v-12M46 26v-9"/><path fill="none" stroke="var(--vio)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M15.5 19.5 18 17l2.5 2.5M29.5 14.5 32 12l2.5 2.5M43.5 19.5 46 17l2.5 2.5"/></svg>'
 };
 const procs=[
- {i:'corpo',t:'Contorno corporal',d:'Procedimentos que trabalham as proporções do corpo, muitas vezes combinados em um mesmo plano cirúrgico.',m:['Indicado após avaliação de pele, gordura e musculatura','Pode combinar lipoaspiração, abdominoplastia e outras técnicas','Planejamento com marcação pré-operatória detalhada']},
- {i:'lipo',t:'Lipoaspiração',d:'Remove gordura localizada que resiste a dieta e exercício. Não é tratamento para emagrecer.',m:['Melhores resultados com peso estável','Emulsificação SAFER e vibrolipoaspirador conforme o caso','Uso de cinta e drenagem conforme orientação']},
+ {i:'corpo',w:1,t:'Contorno corporal e lipoaspiração',d:'Lipoaspiração e técnicas que redesenham as proporções do corpo, muitas vezes combinadas em um mesmo plano cirúrgico. Trata gordura localizada que resiste a dieta e exercício e não é tratamento para emagrecer.',m:['Avaliação de pele, gordura e musculatura antes da indicação','Emulsificação SAFER e vibrolipoaspirador conforme o caso','Pode ser combinada com abdominoplastia e outras técnicas','Melhores resultados com peso estável','Uso de cinta e drenagem conforme orientação']},
  {i:'abd',t:'Abdominoplastia',d:'Para quem tem excesso de pele e afastamento da musculatura abdominal, comum após gestação ou grande emagrecimento.',m:['Avaliação da diástase e da qualidade da pele','Discussão franca sobre a cicatriz','Recuperação mais longa, com retorno gradual às atividades']},
  {i:'mama',t:'Cirurgias mamárias',d:'Redução, elevação ou ajuste de volume, com atenção à proporção com o restante do corpo.',m:['Mamoplastia com cicatriz reduzida em casos selecionados','Avaliação de exames de mama antes da cirurgia','Expectativas alinhadas sobre forma e tamanho']},
  {i:'face',t:'Cirurgia da face',d:'Procedimentos para rejuvenescer com naturalidade, preservando a sua expressão.',m:['Avaliação de pálpebras, face e pescoço','Foco em resultado natural','Orientação sobre cuidados com a pele antes e depois']},
  {i:'pele',t:'Retração de pele',d:'Argoplasma e Morpheus8 como complemento em flacidez leve ou moderada.',m:['Indicação individual, nem todos se beneficiam','Pode ser associada a cirurgias','Número de sessões definido em consulta']}
 ];
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('.pen').forEach(e=>e.remove())}
-document.getElementById('procs').innerHTML=procs.map(p=>`<article class="card">${ic[p.i]}<h3>${p.t}</h3><p>${p.d}</p><details><summary>Saiba mais</summary><ul>${p.m.map(x=>`<li>${x}</li>`).join('')}</ul></details></article>`).join('');
+document.getElementById('procs').innerHTML=procs.map(p=>`<article class="card${p.w?' wide':''}">${ic[p.i]}<h3>${p.t}</h3><p>${p.d}</p><details><summary>Saiba mais</summary><ul>${p.m.map(x=>`<li>${x}</li>`).join('')}</ul></details></article>`).join('');
 const faq=[
  ['Qual é a idade certa para fazer cirurgia plástica?','Não existe uma idade única. O que importa é a saúde geral, o momento de vida e expectativas realistas. Em consulta avaliamos se este é o momento certo para você.'],
  ['Lipoaspiração emagrece?','Não. A lipoaspiração trata gordura localizada e melhora o contorno. Os resultados são melhores em quem já está com o peso estável e mantém hábitos saudáveis.'],
@@ -384,7 +385,7 @@ document.getElementById('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q
 const WA='5571996668776', HSR='https://www.rededorsaoluiz.com.br/paciente/marcar-consulta/?medicom=156228270';
 const tri=document.getElementById('tri'), body=document.getElementById('triBody'), bar=document.getElementById('triBar');
 const ORIG=['Instagram','Indicação de amiga ou paciente','Indicação de outro médico','Google','Outro'];
-const PROC=['Contorno corporal','Lipoaspiração','Abdominoplastia','Cirurgias mamárias','Cirurgia da face','Retração de pele','Ainda não sei'];
+const PROC=['Contorno corporal e lipoaspiração','Abdominoplastia','Cirurgias mamárias','Cirurgia da face','Retração de pele','Ainda não sei'];
 const QUANDO=['Nos próximos 3 meses','Em até 6 meses','Ainda este ano','Só estou pesquisando'];
 let st={}, step=0, last=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
