@@ -345,5 +345,90 @@ const faq=[
 document.getElementById('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 }
 </script>
+<div class="tri" id="tri" hidden role="dialog" aria-modal="true" aria-labelledby="triT">
+  <div class="tri-box">
+    <button class="tri-x" type="button" aria-label="Fechar" data-x>&times;</button>
+    <div class="tri-bar"><i id="triBar"></i></div>
+    <div id="triBody"></div>
+  </div>
+</div>
+<style>
+.tri{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.tri[hidden]{display:none}
+.tri-box{position:relative;width:min(520px,100%);max-height:92svh;overflow:auto;background:var(--spot);border:1px solid color-mix(in srgb,var(--vio) 45%,var(--line));border-radius:22px;padding:30px 24px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.tri-x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:28px;cursor:pointer}
+.tri-bar{height:3px;background:var(--line);border-radius:3px;margin:0 40px 22px 0;overflow:hidden}
+.tri-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a98a52,#e6cf9c);transition:width .35s}
+.tri h3{font-size:24px;font-weight:300;margin:0 0 6px}
+.tri p.s{color:var(--soft);margin:0 0 18px;font-size:15px}
+.tri label.l{display:block;font-size:14px;color:var(--soft);margin:16px 0 8px}
+.tri input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0d0d0d;color:var(--ink);font:16px Montserrat,sans-serif;padding:0 14px}
+.tri input[type=text]:focus{outline:2px solid var(--vio);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#111;color:var(--ink);font:15px Montserrat,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 22%,#111);color:var(--gold2)}
+.chip:focus-visible,.tri-x:focus-visible,.tri .btn:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.tri .acts2{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.tri .btn{cursor:pointer;font-family:Montserrat,sans-serif;background:none}
+.tri .btn.solid{background:linear-gradient(160deg,#e6cf9c 0%,#c8a96f 45%,#a98a52 100%)}
+.tri .btn[disabled]{opacity:.4;cursor:not-allowed}
+.tri .note2{border-left:2px solid var(--vio);padding:4px 0 4px 14px;color:var(--ink);font-size:15.5px;margin:0 0 6px}
+.tri .err{color:#e8a28f;font-size:14px;margin-top:8px;min-height:1em}
+@media(max-width:600px){.tri .acts2 .btn.solid{order:-1}.tri{place-items:end center;padding:0}.tri-box{border-radius:22px 22px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}.tri .acts2 .btn{flex:1 1 100%;justify-content:center}}
+</style>
+<script>
+{
+const WA='5571996668776', HSR='https://www.rededorsaoluiz.com.br/paciente/marcar-consulta/?medicom=156228270';
+const tri=document.getElementById('tri'), body=document.getElementById('triBody'), bar=document.getElementById('triBar');
+const ORIG=['Instagram','Indicação de amiga ou paciente','Indicação de outro médico','Google','Outro'];
+const PROC=['Contorno corporal','Lipoaspiração','Abdominoplastia','Cirurgias mamárias','Cirurgia da face','Retração de pele','Ainda não sei'];
+const QUANDO=['Nos próximos 3 meses','Em até 6 meses','Ainda este ano','Só estou pesquisando'];
+let st={}, step=0, last=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chips=(k,arr,multi)=>'<div class="chips" data-k="'+k+'" data-m="'+(multi?1:0)+'">'+arr.map(v=>'<button type="button" class="chip" aria-pressed="'+(multi?(st[k]||[]).includes(v):st[k]===v)+'">'+esc(v)+'</button>').join('')+'</div>';
+const steps=[
+ ()=>'<h3 id="triT">Que bom ter você aqui.</h3><p class="s">Antes de abrir o WhatsApp, quatro perguntas rápidas para a equipe já te atender do jeito certo.</p><label class="l" for="triNome">Seu nome</label><input type="text" id="triNome" autocomplete="given-name" value="'+esc(st.nome||'')+'"><label class="l">Como você conheceu o Dr. Danilo?</label>'+chips('origem',ORIG),
+ ()=>'<h3 id="triT">O que você gostaria de conversar na consulta?</h3><p class="s">Pode marcar mais de uma opção.</p>'+chips('proc',PROC,true),
+ ()=>'<h3 id="triT">Para quando você pensa nisso?</h3><p class="s">Sem compromisso, só para entendermos o seu momento.</p>'+chips('quando',QUANDO)+'<label class="l">Você prefere a consulta</label>'+chips('tipo',['Particular, no consultório','Pelo convênio, no Hospital São Rafael']),
+ ()=>'<h3 id="triT">Sobre valores</h3><p class="note2">Cada plano cirúrgico é individual. O valor da cirurgia só é definido depois da consulta, com o exame e a conversa sobre o que você deseja.</p><p class="s">A consulta é o primeiro passo e serve justamente para isso.</p>'+chips('valor',['Entendi, quero agendar minha consulta','Queria só ter uma ideia de valor']),
+ ()=>st.valor==='Queria só ter uma ideia de valor'
+   ?'<h3 id="triT">A gente entende.</h3><p class="note2">Falar em valor sem avaliar seria um chute, e com o seu corpo o Dr. Danilo não chuta. Na consulta você sai com o plano e o orçamento certos para o seu caso.</p><p class="s">Se quiser, já pode garantir o seu horário.</p>'
+   :'<h3 id="triT">Tudo pronto, '+esc((st.nome||'').split(' ')[0])+'.</h3><p class="s">'+(st.tipo&&st.tipo.startsWith('Pelo')?'Pelo convênio, o agendamento é feito direto no sistema do Hospital São Rafael, com o Dr. Danilo já selecionado. Se preferir, também pode falar com a equipe pelo WhatsApp.':'Ao continuar, o WhatsApp abre com as suas respostas já escritas. É só tocar em enviar.')+'</p>'
+];
+const valid=()=>{if(step===0)return (st.nome||'').trim().length>1&&st.origem; if(step===1)return (st.proc||[]).length; if(step===2)return st.quando&&st.tipo; if(step===3)return st.valor; return true;};
+const msg=()=>['Olá! Vim pelo site e gostaria de agendar uma consulta com o Dr. Danilo Marden.','','Nome: '+st.nome.trim(),'Como conheci: '+st.origem,'Interesse: '+(st.proc||[]).join(', '),'Quando: '+st.quando,'Consulta: '+st.tipo].join('\n');
+const wa=()=>'https://wa.me/'+WA+'?text='+encodeURIComponent(msg());
+function render(){
+  bar.style.width=Math.min(100,(step+1)/5*100)+'%';
+  let acts='';
+  if(step<4) acts='<div class="err" id="triErr"></div><div class="acts2">'+(step?'<button type="button" class="btn" data-back>Voltar</button>':'')+'<button type="button" class="btn solid" data-next>Continuar</button></div>';
+  else if(st.valor==='Queria só ter uma ideia de valor') acts='<div class="acts2"><button type="button" class="btn solid" data-go="wa">Agendar minha consulta</button><button type="button" class="btn" data-x>Agora não</button></div>';
+  else if(st.tipo&&st.tipo.startsWith('Pelo')) acts='<div class="acts2"><a class="btn solid" href="'+HSR+'" target="_blank" rel="noopener">Agendar pelo convênio</a><button type="button" class="btn" data-go="wa">Falar no WhatsApp</button></div>';
+  else acts='<div class="acts2"><button type="button" class="btn solid" data-go="wa">Abrir o WhatsApp</button><button type="button" class="btn" data-back>Voltar</button></div>';
+  body.innerHTML=steps[step]()+acts;
+  const f=body.querySelector('input,button.chip'); if(f) f.focus({preventScroll:true});
+}
+function open(){st={};step=0;last=document.activeElement;tri.hidden=false;document.body.style.overflow='hidden';render();}
+function close(){tri.hidden=true;document.body.style.overflow='';if(last)last.focus();}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href*="wa.me/'+WA+'"]');
+  if(a&&!tri.contains(a)){e.preventDefault();open();return;}
+  if(!tri.contains(e.target))return;
+  if(e.target===tri||e.target.closest('[data-x]')){close();return;}
+  const c=e.target.closest('.chip');
+  if(c){const g=c.parentElement,k=g.dataset.k,v=c.textContent;
+    if(g.dataset.m==='1'){let arr=st[k]||[];if(v==='Ainda não sei')arr=[];else arr=arr.filter(x=>x!=='Ainda não sei');arr=arr.includes(v)?arr.filter(x=>x!==v):arr.concat(v);st[k]=arr;}
+    else st[k]=v;
+    g.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',g.dataset.m==='1'?(st[k]||[]).includes(b.textContent):st[k]===b.textContent));
+    return;}
+  if(e.target.closest('[data-next]')){if(!valid()){document.getElementById('triErr').textContent=step===0?'Escreva seu nome e escolha uma opção.':'Escolha uma opção para continuar.';return;}step++;render();return;}
+  if(e.target.closest('[data-back]')){step=Math.max(0,step-1);render();return;}
+  if(e.target.closest('[data-go]')){location.href=wa();}
+});
+tri.addEventListener('input',e=>{if(e.target.id==='triNome')st.nome=e.target.value;});
+document.addEventListener('keydown',e=>{if(!tri.hidden&&e.key==='Escape')close();});
+}
+</script>
+
 </body>
 </html>
